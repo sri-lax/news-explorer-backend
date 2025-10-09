@@ -4,14 +4,18 @@ const server = jsonServer.create();
 const router = jsonServer.router("db.json");
 const middlewares = jsonServer.defaults();
 
+// ✅ Enable CORS
 server.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
   next();
 });
 
+server.options("*", (req, res) => res.sendStatus(200));
 server.use(middlewares);
 
-// 🔍 Proxy NewsAPI search
+// ✅ Custom /search route
 server.get("/search", async (req, res) => {
   const query = req.query.q;
   try {
@@ -21,7 +25,7 @@ server.get("/search", async (req, res) => {
         language: "en",
         sortBy: "publishedAt",
         pageSize: 100,
-        apiKey: "97dafd9b68384e6ca403f8b6168c3905",
+        apiKey: process.env.NEWS_API_KEY || "your-api-key",
       },
     });
     res.json(response.data);
@@ -31,7 +35,13 @@ server.get("/search", async (req, res) => {
   }
 });
 
+// ✅ Mount JSON Server router
 server.use(router);
+
+// ✅ Catch-all 404 AFTER router
+server.use((req, res) => {
+  res.status(404).json({ error: "Route not found" });
+});
 
 server.listen(process.env.PORT || 3001, () => {
   console.log("JSON Server is running");

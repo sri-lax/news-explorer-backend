@@ -23,10 +23,10 @@ server.get("/search", (req, res) => {
 
   const results = items.filter(
     (item) =>
-      items.title?.toLowerCase().includes(query) ||
-      items.name?.toLowerCase().includes(query) ||
-      items.place?.toLowerCase().includes(query) ||
-      items.info?.toLowerCase().includes(query)
+      item.title?.toLowerCase().includes(query) ||
+      item.name?.toLowerCase().includes(query) ||
+      item.place?.toLowerCase().includes(query) ||
+      item.info?.toLowerCase().includes(query)
   );
 
   res.json(results);

@@ -4,6 +4,10 @@ const server = jsonServer.create();
 const router = jsonServer.router("db.json");
 const middlewares = jsonServer.defaults();
 
+server.get("/", (req, res) => {
+  res.send("✅ Custom server is running");
+});
+
 // ✅ Enable CORS
 server.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "*");

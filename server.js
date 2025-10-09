@@ -11,7 +11,7 @@ server.use((req, res, next) => {
 
 server.use(middlewares);
 
-// 🔍 Custom search route
+// 🔍 Proxy NewsAPI search
 server.get("/search", async (req, res) => {
   const query = req.query.q;
   try {
@@ -26,6 +26,7 @@ server.get("/search", async (req, res) => {
     });
     res.json(response.data);
   } catch (error) {
+    console.error("Search error:", error.message);
     res.status(500).json({ error: "Failed to fetch articles" });
   }
 });

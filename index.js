@@ -16,23 +16,21 @@ server.options("*", (req, res) => res.sendStatus(200));
 server.use(middlewares);
 
 // ✅ Custom /search route
-server.get("/search", async (req, res) => {
-  const query = req.query.q;
-  try {
-    const response = await axios.get("https://newsapi.org/v2/everything", {
-      params: {
-        q: query,
-        language: "en",
-        sortBy: "publishedAt",
-        pageSize: 100,
-        apiKey: process.env.NEWS_API_KEY || "your-api-key",
-      },
-    });
-    res.json(response.data);
-  } catch (error) {
-    console.error("Search error:", error.message);
-    res.status(500).json({ error: "Failed to fetch articles" });
-  }
+server.get("/search", (req, res) => {
+  const query = req.query.q?.toLowerCase();
+  const db = router.db; // lowdb instance
+  const items = db.get("items").value(); // assuming your data is under "items"
+
+  const results = items.filter((item) => {
+    return (
+      item.title?.toLowerCase().includes(query) ||
+      item.name?.toLowerCase().includes(query) ||
+      item.place?.toLowerCase().includes(query) ||
+      item.info?.toLowerCase().includes(query)
+    );
+  });
+
+  res.json(results);
 });
 
 // ✅ Mount JSON Server router
